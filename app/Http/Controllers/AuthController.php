@@ -14,15 +14,18 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        if (
-            $request->email === 'avatar@gmail.com' &&
-            $request->password === '123456'
-        ) {
-            session(['user' => true]);
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+        if ($user && password_verify($request->password, $user->password)) {
+            session(['user' => $user->id]);
             return redirect('/dashboard');
         }
 
-        return back();
+        return back()->withErrors(['email' => 'Email atau password salah']);
     }
 
     public function registerForm()
@@ -38,10 +41,18 @@ class AuthController extends Controller
             'password' => 'required|string|min:6',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => bcrypt($request->password),
+        ]);
+
+        \App\Models\Customer::create([
+            'name' => $user->name,
+            'email' => $user->email,
+            'join_date' => now()->toDateString(),
+            'orders_count' => 0,
+            'spent_amount' => 0,
         ]);
 
         return redirect('/login')->with('success', 'Registrasi berhasil! Silakan login.');

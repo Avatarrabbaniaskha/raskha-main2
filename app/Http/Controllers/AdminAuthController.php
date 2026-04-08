@@ -13,16 +13,17 @@ class AdminAuthController extends Controller
 
     public function login(Request $request)
     {
-        // LOGIN ADMIN DEMO
-        if (
-            $request->username === 'admin' &&
-            $request->password === 'admin123'
-        ) {
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        if ($request->username == 'admin' && $request->password == 'admin123') {
             session(['admin' => true]);
             return redirect('/admin/dashboard');
         }
 
-        return back();
+        return back()->withErrors(['username' => 'Username atau password salah.']);
     }
 
     public function logout()

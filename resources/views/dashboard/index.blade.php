@@ -1,24 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard</title>
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-</head>
-<body>
+@extends('layouts.user')
 
-<header class="topbar">
-    <div class="logo">TOKORASKH</div>
-    <input type="text" id="searchInput" placeholder="search">
-   
-    <div class="icons">
-    <a href="#"><i class="bi bi-house-door-fill"></i></a>
-    <a href="#"><i class="bi bi-cart-fill"></i></a>
-    <a href="#"><i class="bi bi-clock-history"></i></a>
-    <a href="/logout"><i class="bi bi-person-circle"></i></a>
-</div>
-</header>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@endpush
+
+@section('content')
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
 <section class="banner">
     EXPLORE BAGS NEW →
@@ -28,157 +15,107 @@
     <h3>OUR BEST SELLER</h3>
 
     <div class="grid">
-        <div class="card">
-            <img src="{{ asset('css/tas1.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
+        @forelse($products->filter(function($p) { return strpos(strtolower($p->name), 'monorow') !== false; }) as $product)
+        <form method="POST" action="{{ route('cart.add') }}" class="card">
+            @csrf
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            <input type="hidden" name="product_name" value="{{ $product->name }}">
+            <input type="hidden" name="product_price" value="{{ $product->price }}">
+            <input type="hidden" name="product_image" value="{{ asset($product->image ?? 'css/tas1.jpeg') }}">
+            <input type="hidden" name="quantity" value="1">
+            
+            <div class="card-image-wrapper" style="background-color: #ffffff !important;">
+                <img src="{{ asset($product->image ?? 'css/tas1.jpeg') }}" style="background-color: #ffffff !important;">
             </div>
-        </div>
-
-        <div class="card">
-            <img src="{{ asset('css/tas2.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
+            <p class="product-name">{{ $product->name }}</p>
+            <span>Rp. {{ number_format($product->price, 0, ',', '.') }}</span>
             <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
+                <button type="submit" name="action" value="cart" class="cart-btn"><i class="bi bi-cart-fill"></i></button>
+                <button type="submit" name="action" value="buy" class="buy-btn">BUY</button>
             </div>
-        </div>
-
-        <div class="card">
-            <img src="{{ asset('css/tas3.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
-            </div>
-        </div>
-
-        <div class="card">
-           <img src="{{ asset('css/tas4.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
-            </div>
-        </div>
-  </div>
+        </form>
+        @empty
+        <p>No products available</p>
+        @endforelse
+    </div>
 
     <h3>Minimalist vibes, Maximum impact</h3>
 
     <div class="grid">
-        <div class="card">
-            <img src="{{ asset('css/tas6.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
+        @forelse($products->filter(function($p) { return strpos(strtolower($p->name), 'coach') !== false || strpos(strtolower($p->name), 'annalee') !== false; }) as $product)
+        <form method="POST" action="{{ route('cart.add') }}" class="card">
+            @csrf
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            <input type="hidden" name="product_name" value="{{ $product->name }}">
+            <input type="hidden" name="product_price" value="{{ $product->price }}">
+            <input type="hidden" name="product_image" value="{{ asset($product->image ?? 'css/tas1.jpeg') }}">
+            <input type="hidden" name="quantity" value="1">
+            
+            <div class="card-image-wrapper" style="background-color: #ffffff !important;">
+                <img src="{{ asset($product->image ?? 'css/tas1.jpeg') }}" style="background-color: #ffffff !important;">
             </div>
-        </div>
-
-        <div class="card">
-            <img src="{{ asset('css/tas2.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
+            <p class="product-name">{{ $product->name }}</p>
+            <span>Rp. {{ number_format($product->price, 0, ',', '.') }}</span>
             <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
+                <button type="submit" name="action" value="cart" class="cart-btn"><i class="bi bi-cart-fill"></i></button>
+                <button type="submit" name="action" value="buy" class="buy-btn">BUY</button>
             </div>
-        </div>
+        </form>
+        @empty
+        <p>No products available</p>
+        @endforelse
+    </div>
 
-        <div class="card">
-            <img src="{{ asset('css/tas3.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
-            </div>
-        </div>
-
-        <div class="card">
-           <img src="{{ asset('css/tas4.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
-            </div>
-        </div>
-  </div>
-
-  
+    <h3>Lifework Collection</h3>
 
     <div class="grid">
-        <div class="card">
-            <img src="{{ asset('css/tas5.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 1.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
+        @forelse($products->filter(function($p) { return strpos(strtolower($p->name), 'lifework') !== false; }) as $product)
+        <form method="POST" action="{{ route('cart.add') }}" class="card">
+            @csrf
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            <input type="hidden" name="product_name" value="{{ $product->name }}">
+            <input type="hidden" name="product_price" value="{{ $product->price }}">
+            <input type="hidden" name="product_image" value="{{ asset($product->image ?? 'css/tas1.jpeg') }}">
+            <input type="hidden" name="quantity" value="1">
+            
+            <div class="card-image-wrapper" style="background-color: #ffffff !important;">
+                <img src="{{ asset($product->image ?? 'css/tas1.jpeg') }}" style="background-color: #ffffff !important;">
             </div>
-        </div>
-
-        <div class="card">
-            <img src="{{ asset('css/tas2.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
+            <p class="product-name">{{ $product->name }}</p>
+            <span>Rp. {{ number_format($product->price, 0, ',', '.') }}</span>
             <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
+                <button type="submit" name="action" value="cart" class="cart-btn"><i class="bi bi-cart-fill"></i></button>
+                <button type="submit" name="action" value="buy" class="buy-btn">BUY</button>
             </div>
-        </div>
-
-        <div class="card">
-            <img src="{{ asset('css/tas3.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
-            </div>
-        </div>
-
-        <div class="card">
-           <img src="{{ asset('css/tas4.jpeg') }}">
-            <p class="product-name">MONOROW</p>
-            <span>Rp. 2.250.000</span>
-            <div class="card-footer">
-                <div class="cart-icon"><i class="bi bi-cart-fill"></i></div>
-                <button>BUY</button>
-            </div>
-        </div>
-  </div>
+        </form>
+        @empty
+        <p>No products available</p>
+        @endforelse
+    </div>
 
 </section>
 
 <script>
     const searchInput = document.getElementById('searchInput');
-    const productCards = document.querySelectorAll('.card');
+    const productCards = document.querySelectorAll('form.card');
 
-    searchInput.addEventListener('keyup', function() {
-        const searchTerm = this.value.toLowerCase();
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
 
-        productCards.forEach(card => {
-            const productName = card.querySelector('.product-name');
-            if (productName) {
-                const name = productName.textContent.toLowerCase();
-                if (name.includes(searchTerm)) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
+            productCards.forEach(card => {
+                const productName = card.querySelector('.product-name');
+                if (productName) {
+                    const name = productName.textContent.toLowerCase();
+                    if (name.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
                 }
-            }
+            });
         });
-    });
+    }
 </script>
 
-</body>
-</html>
+@endsection

@@ -14,7 +14,7 @@
         body {
             margin: 0;
             height: 100vh;
-            background: #1e1e1e;
+            background: #fff3e8;
             display: flex;
             align-items: center;
             justify-content: center;

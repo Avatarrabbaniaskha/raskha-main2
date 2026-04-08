@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran - Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
+</head>
+<body>
+
+<div class="wrapper">
+    <aside class="sidebar">
+        <div class="profile"><i class="bi bi-person-circle"></i></div>
+        <div class="sidebar-stats">
+            <div class="stat-item">
+                <div class="stat-circle berhasil"></div>
+                <span>Berhasil: {{ $paymentSuccess ?? 0 }}</span>
+            </div>
+            <div class="stat-item">
+                <div class="stat-circle pending"></div>
+                <span>Pending: {{ $paymentPending ?? 0 }}</span>
+            </div>
+            <div class="stat-item">
+                <div class="stat-circle batal"></div>
+                <span>Batal: {{ $paymentFailed ?? 0 }}</span>
+            </div>
+        </div>
+        <ul style="margin-top: auto;">
+            <li><a href="/admin/dashboard" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="/admin/product" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-box"></i> Product</a></li>
+            <li><a href="/admin/customer" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-people"></i> Customer</a></li>
+            <li><a href="/admin/orders" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-bag"></i> Orders</a></li>
+            <li class="active" style="display: flex; align-items: center; gap: 10px;"><i class="bi bi-credit-card"></i> Pembayaran</li>
+            <li><a href="/admin/pengiriman" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-truck"></i> Pengiriman</a></li>
+        </ul>
+        <a href="/admin/logout" class="logout"><i class="bi bi-box-arrow-right"></i> Log Out</a>
+    </aside>
+
+    <main class="content">
+        <h2>Pembayaran</h2>
+
+        @if(session('success'))
+        <div style="background: #d4edda; color: #155724; padding: 10px; border: 1px solid #c3e6cb; border-radius: 4px; margin-bottom: 20px;">
+            {{ session('success') }}
+        </div>
+        @endif
+
+        <div class="table-area">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Metode</th>
+                        <th>Jumlah</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th>Bukti</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($payments as $payment)
+                    <tr>
+                        <td>{{ $payment->order_id }}</td>
+                        <td>{{ $payment->customer_name }}</td>
+                        <td>{{ $payment->method }}</td>
+                        <td>Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
+                        <td>{{ \Carbon\Carbon::parse($payment->date)->format('d/m/Y') }}</td>
+                        <td><span class="status-badge {{ str_replace(' ', '-', strtolower($payment->status)) }}">{{ $payment->status }}</span></td>
+                        <td>
+                            @if($payment->payment_proof)
+                                <a href="{{ asset('storage/' . $payment->payment_proof) }}" target="_blank" title="Lihat bukti pembayaran" class="payment-proof-link">
+                                    <img src="{{ asset('storage/' . $payment->payment_proof) }}" alt="Bukti Pembayaran" class="bukti-thumb">
+                                </a>
+                            @else
+                                <span style="color: #999; font-size: 12px;">Tidak ada</span>
+                            @endif
+                        </td>
+                        <td>
+                            <form action="{{ route('admin.pembayaran.update', $payment->id) }}" method="POST" style="display: inline;">
+                                @csrf
+                                @method('PUT')
+                                <select name="status" style="padding: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                                    <option value="Pending" {{ $payment->status == 'Pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="Sedang Diproses" {{ $payment->status == 'Sedang Diproses' ? 'selected' : '' }}>Sedang Diproses</option>
+                                    <option value="Berhasil" {{ $payment->status == 'Berhasil' ? 'selected' : '' }}>Berhasil</option>
+                                    <option value="Batal" {{ $payment->status == 'Batal' ? 'selected' : '' }}>Batal</option>
+                                </select>
+                                <button type="submit" style="padding: 4px 8px; background: #4caf50; color: white; border: none; border-radius: 4px; cursor: pointer;">Update</button>
+                            </form>
+                            <form action="{{ route('admin.pembayaran.destroy', $payment->id) }}" method="POST" style="display: inline; margin-left: 10px;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pembayaran ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="padding: 4px 8px; background: #8b9a6c; color: white; border: none; border-radius: 4px; cursor: pointer;"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+
+<style>
+.sidebar-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 15px 0;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 13px;
+}
+
+.stat-circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.stat-circle.berhasil {
+    background: #4caf50;
+}
+
+.stat-circle.pending {
+    background: #ff9800;
+}
+
+.stat-circle.batal {
+    background: #f44336;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.berhasil {
+    background: #4caf50;
+    color: white;
+}
+
+.status-badge.pending {
+    background: #ff9800;
+    color: white;
+}
+
+.status-badge.sedang-diprocess {
+    background: #2196f3;
+    color: white;
+}
+
+.status-badge.batal {
+    background: #f44336;
+    color: white;
+}
+
+.table-area {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead th {
+    background: #f5f5f5;
+    padding: 12px 8px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid #eee;
+}
+
+.data-table thead th:nth-child(7) {
+    width: 120px;
+    text-align: center;
+}
+
+.data-table tbody td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.data-table tbody td:nth-child(7) {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.berhasil {
+    background: #c8e6c9;
+    color: #2e7d32;
+}
+
+.status-badge.pending {
+    background: #ffe0b2;
+    color: #e65100;
+}
+
+.status-badge.batal {
+    background: #ffcdd2;
+    color: #c62828;
+}
+
+a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.bukti-thumb {
+    max-width: 80px;
+    max-height: 80px;
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid #ddd;
+    object-fit: contain;
+    display: block;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #f9f9f9;
+    padding: 4px;
+}
+
+.bukti-thumb:hover {
+    border-color: #7a8958;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform: scale(1.05);
+}
+
+a:hover {
+    opacity: 0.8;
+}
+
+li a {
+    width: 100%;
+}
+</style>
+
+</body>
+</html>

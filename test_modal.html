@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Modal</title>
+</head>
+<body>
+    <button onclick="showLoginModal()">Test Modal</button>
+
+    <!-- Login Modal -->
+    <div id="loginModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000;">
+        <div style="background: white; padding: 30px; border-radius: 10px; text-align: center; max-width: 400px; width: 90%;">
+            <h3 style="margin-bottom: 20px; color: #333;">Harap Login</h3>
+            <p style="margin-bottom: 25px; color: #666;">Untuk melanjutkan pembelian, Anda perlu login terlebih dahulu.</p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="goToLogin()" style="padding: 10px 20px; background: #8b9a6c; color: white; border: none; border-radius: 5px; cursor: pointer;">Login</button>
+                <button onclick="closeLoginModal()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer;">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginModal = document.getElementById('loginModal');
+
+        function showLoginModal() {
+            if (loginModal) {
+                loginModal.style.display = 'flex';
+                console.log('Modal shown');
+            }
+        }
+
+        function closeLoginModal() {
+            if (loginModal) {
+                loginModal.style.display = 'none';
+                console.log('Modal closed');
+            }
+        }
+
+        function goToLogin() {
+            alert('Redirecting to login...');
+        }
+
+        // Close modal when clicking outside
+        if (loginModal) {
+            loginModal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeLoginModal();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
