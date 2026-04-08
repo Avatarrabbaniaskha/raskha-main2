@@ -61,7 +61,7 @@ Route::post('/petugas/login', function (Request $request) {
 Route::get('/petugas/logout', function () {
     session()->forget('petugas_login');
     return redirect('/petugas/login');
-});
+})->name('petugas.logout');
 
 Route::prefix('admin')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\AdminDashboardController::class, 'index'])->name('admin.dashboard');
@@ -141,9 +141,10 @@ Route::get('/checkout', function () {
         return redirect()->route('cart')->with('error', 'Keranjang kosong. Tambahkan produk terlebih dahulu.');
     }
     $subtotal = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cartItems));
-    $total = $subtotal; // bisa ditambah ongkir/pajak
+    $shippingCost = 10000; // Rp. 10,000
+    $total = $subtotal + $shippingCost; // Subtotal + Ongkir
     $backRoute = $checkoutItem ? route('dashboard') : route('cart');
-    return view('dashboard.checkout', compact('cartItems', 'subtotal', 'total', 'backRoute'));
+    return view('dashboard.checkout', compact('cartItems', 'subtotal', 'total', 'shippingCost', 'backRoute'));
 })->name('checkout');
 
 Route::post('/checkout/proceed', function (Request $request) {
@@ -236,6 +237,13 @@ Route::post('/payment/submit', function (Request $request) {
             'price' => $item['price'],
             'quantity' => $item['quantity'],
         ]);
+
+        // Deduct stock from product
+        $product = \App\Models\Product::find($item['id']);
+        if ($product) {
+            $product->stock -= $item['quantity'];
+            $product->save();
+        }
     }
 
     \App\Models\Payment::create([
@@ -258,15 +266,12 @@ Route::post('/payment/submit', function (Request $request) {
     ]);
 
     session()->forget('checkout_item');
-    session()->forget('cart');
     session()->forget('checkout_shipping');
     session()->forget('payment_expired_at');
     session(['payment_order_id' => $orderModel->id]);
 
-    // Store success message in session
-    session()->flash('success', 'Pembayaran berhasil, pesanan masuk ke riwayat pesanan.');
-
-    return redirect()->route('order.history');
+    // Redirect to order history with success message
+    return redirect()->route('order.history')->with('success', 'Pembayaran berhasil diunggah! Pesanan Anda sedang diproses.');
 })->name('payment.submit');
 
 Route::get('/payment/dana', function () {
@@ -286,7 +291,9 @@ Route::get('/payment/dana', function () {
 
     $checkoutItem = session('checkout_item');
     $cartItems = $checkoutItem ? [$checkoutItem] : session('cart', []);
-    $total = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cartItems));
+    $subtotal = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cartItems));
+    $shippingCost = 10000; // Rp. 10,000
+    $total = $subtotal + $shippingCost;
     return view('dashboard.payment-dana', compact('cartItems', 'total'));
 })->name('payment.dana');
 
@@ -307,7 +314,9 @@ Route::get('/payment/bca', function () {
 
     $checkoutItem = session('checkout_item');
     $cartItems = $checkoutItem ? [$checkoutItem] : session('cart', []);
-    $total = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cartItems));
+    $subtotal = array_sum(array_map(fn($item) => $item['price'] * $item['quantity'], $cartItems));
+    $shippingCost = 10000;
+    $total = $subtotal + $shippingCost;
     $productName = $checkoutItem ? $checkoutItem['name'] : ($cartItems ? $cartItems[0]['name'] : '');
     $owner = 'Monorow'; // default
     if (count($cartItems) > 1) {

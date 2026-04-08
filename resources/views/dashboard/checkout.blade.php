@@ -54,7 +54,7 @@
 
                     <div class="summary-lines">
                         <div class="line"><span>Subtotal Produk</span><span>Rp. {{ number_format($subtotal ?? 0,0,',','.') }}</span></div>
-                        <div class="line"><span>Ongkos Kirim</span><span>Rp. 0</span></div>
+                        <div class="line"><span>Ongkos Kirim</span><span>Rp. {{ number_format($shippingCost ?? 5000,0,',','.') }}</span></div>
                         <div class="line total"><span>Total</span><span>Rp. {{ number_format($total ?? 0,0,',','.') }}</span></div>
                     </div>
 
@@ -62,19 +62,22 @@
                     <div class="payment-methods">
                         <label class="pm">
                             <input type="radio" name="payment_method" value="e-wallet" checked>
-                            <span class="pm-icon dana">DANA</span>
-                            DANA (E-Wallet)
+                            <span class="pm-text">DANA (E-Wallet)</span>
+                            <img src="{{ asset('images/dana-logo.svg') }}" alt="DANA" class="pm-icon">
                         </label>
                         <label class="pm">
                             <input type="radio" name="payment_method" value="bank">
-                            <span class="pm-icon bca">BCA</span>
-                            BCA (Bank Transfer)
+                            <span class="pm-text">BCA (Bank Transfer)</span>
+                            <img src="{{ asset('images/bca-logo.svg') }}" alt="BCA" class="pm-icon">
                         </label>
                     </div>
                     <style>
-                        .pm-icon { width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; font-size:12px; font-weight:700; color:#fff; margin-right:8px; }
-                        .pm-icon.dana { background:#0054a6; }
-                        .pm-icon.bca { background:#003f87; }
+                        .payment-methods { display:flex; flex-direction:column; gap:12px; margin:14px 0 24px; }
+                        .pm { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 18px; border:1px solid #e4e9e3; border-radius:14px; background:#ffffff; transition:all 0.2s ease; }
+                        .pm:hover { background:#f7fbf6; border-color:#d7e5d5; }
+                        .pm input { width:18px; height:18px; accent-color:#3f7a4f; flex-shrink:0; }
+                        .pm-text { flex:1; font-weight:600; color:#222; }
+                        .pm-icon { width:42px; height:28px; object-fit:contain; margin-left:auto; }
                     </style>
 
                     <div id="checkout-error" class="checkout-error" style="display:none; margin-bottom:12px; padding:10px; border-radius:6px; color:#721c24; background:#f8d7da; border:1px solid #f5c6cb;"></div>

@@ -36,6 +36,12 @@ body {
     border-bottom: 2px solid rgba(255,255,255,0.15);
 }
 
+.profile i {
+    font-size: 72px;
+    color: #fff;
+    opacity: 0.98;
+}
+
 .profile-icon {
     display: flex;
     justify-content: center;

@@ -11,7 +11,10 @@
 
 <div class="wrapper">
     <aside class="sidebar">
-        <div class="profile"><i class="bi bi-person-circle"></i></div>
+        <div class="profile">
+            <i class="bi bi-person-circle"></i>
+            <div style="font-size: 16px; font-weight: 700; color: #fff; margin-top: 8px;">Admin</div>
+        </div>
         <ul>
             <li><a href="/admin/dashboard" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
             <li><a href="/admin/product" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-box"></i> Product</a></li>

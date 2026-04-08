@@ -29,10 +29,10 @@ class AdminDashboardController extends Controller
         $orderAll = Order::with('items')->orderBy('created_at', 'desc')->take(8)->get();
 
         // Calculate payment status from payments table
-        $paymentToday = Payment::whereDate('created_at', now()->toDateString())->get();
-        $paymentDone = $paymentToday->where('status', 'Berhasil')->count();
-        $paymentPending = $paymentToday->where('status', 'Pending')->count();
-        $paymentFailed = $paymentToday->where('status', 'Batal')->count();
+        $paymentAll = Payment::all();
+        $paymentDone = $paymentAll->where('status', 'Berhasil')->count();
+        $paymentPending = $paymentAll->where('status', 'Pending')->count();
+        $paymentFailed = $paymentAll->where('status', 'Batal')->count();
 
         // Get sales data for last 7 days for chart
         $salesByDay = [];

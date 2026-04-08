@@ -7,13 +7,36 @@ use Illuminate\Http\Request;
 
 class AdminPaymentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         if (!session('admin')) {
             return redirect('/admin/login');
         }
 
-        $payments = Payment::all();
+        $query = $request->input('search', '');
+        
+        // Get all payments with order relationship
+        $allPayments = Payment::with('order')->get();
+        
+        $payments = [];
+        
+        // Filter by product name if search query provided
+        if (!empty($query)) {
+            foreach ($allPayments as $payment) {
+                // Get product name from order
+                $productName = $payment->order ? $payment->order->product_name : '';
+                
+                // Case-insensitive search in product_name
+                if (stripos($productName, $query) !== false) {
+                    $payments[] = $payment;
+                }
+            }
+        } else {
+            $payments = $allPayments->all();
+        }
+        
+        // Convert to collection for easier manipulation
+        $payments = collect($payments);
         
         // Format payment_proof path untuk setiap payment
         $payments->each(function ($payment) {
@@ -32,7 +55,7 @@ class AdminPaymentController extends Controller
         $paymentPending = $payments->where('status', 'Pending')->count();
         $paymentFailed = $payments->where('status', 'Batal')->count();
 
-        return view('admin.pembayaran', compact('payments', 'paymentSuccess', 'paymentPending', 'paymentFailed'));
+        return view('admin.pembayaran', compact('payments', 'paymentSuccess', 'paymentPending', 'paymentFailed', 'query'));
     }
 
     public function updateStatus(Request $request, $id)

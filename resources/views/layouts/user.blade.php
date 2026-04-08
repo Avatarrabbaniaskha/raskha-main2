@@ -439,6 +439,162 @@
     @yield('content')
 </div>
 
+<!-- Footer -->
+<footer class="footer-section">
+    <div class="footer-container">
+        <div class="footer-grid">
+            <!-- Layanan Pelanggan -->
+            <div class="footer-col">
+                <h4 class="footer-title">Layanan Pelanggan</h4>
+                <ul class="footer-links">
+                    <li><a href="#" title="Silakan hubungi kami">Hubungi Kami</a></li>
+                    <li><a href="#" title="Lihat kebijakan kami">Kebijakan</a></li>
+                    <li><a href="#" title="Kontak media">Kontak Media</a></li>
+                </ul>
+            </div>
+
+            <!-- Pengiriman -->
+            <div class="footer-col">
+                <h4 class="footer-title">Pengiriman</h4>
+                <ul class="footer-links">
+                    <li><a href="#" title="Ongkos pengiriman">Ongkos Pengiriman</a></li>
+                    <li><a href="#" title="Tracking pesanan">Lacak Pesanan</a></li>
+                    <li><a href="#" title="Kebijakan retur">Kebijakan Retur</a></li>
+                </ul>
+            </div>
+
+            <!-- Pembayaran -->
+            <div class="footer-col">
+                <h4 class="footer-title">Pembayaran</h4>
+                <div class="payment-methods-footer">
+                    <img src="{{ asset('images/bca-logo.svg') }}" alt="BCA" class="payment-logo">
+                    <img src="{{ asset('images/dana-logo.svg') }}" alt="DANA" class="payment-logo">
+                </div>
+            </div>
+
+            <!-- Tentang Kami -->
+            <div class="footer-col">
+                <h4 class="footer-title">Tentang Kami</h4>
+                <ul class="footer-links">
+                    <li><a href="#" title="Sejarah perusahaan">Sejarah Perusahaan</a></li>
+                    <li><a href="#" title="Karir">Karir</a></li>
+                    <li><a href="#" title="Blog">Blog</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 TOKORASKHA. Semua hak terlindungi.</p>
+            <p>Jl. Contoh, Kota - Provinsi | Email: info@tokoraskha.com</p>
+        </div>
+    </div>
+</footer>
+
+<style>
+    .footer-section {
+        background: #ffffff;
+        color: #333;
+        padding: 40px 0 20px;
+        margin-top: 60px;
+        border-top: 1px solid #e8e8e8;
+    }
+
+    .footer-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .footer-col {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .footer-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .footer-links li {
+        margin-bottom: 10px;
+    }
+
+    .footer-links a {
+        color: #666;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+        color: #333;
+    }
+
+    .payment-methods-footer {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .payment-logo {
+        width: 56px;
+        height: 36px;
+        object-fit: contain;
+        background: #f5f5f5;
+        padding: 4px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .footer-divider {
+        height: 1px;
+        background: #e8e8e8;
+        margin: 24px 0;
+    }
+
+    .footer-bottom {
+        text-align: center;
+        font-size: 13px;
+        color: #999;
+    }
+
+    .footer-bottom p {
+        margin: 4px 0;
+    }
+
+    @media (max-width: 768px) {
+        .footer-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .footer-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

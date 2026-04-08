@@ -68,6 +68,60 @@
     </div>
 </div>
 
+<!-- Success Modal -->
+<div id="successModal" style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; display:none;">
+    <div style="background:#fff; border-radius:20px; padding:50px; text-align:center; max-width:380px; box-shadow:0 20px 60px rgba(0,0,0,0.3); animation: slideIn 0.4s ease-out; position:relative;">
+        <!-- Close Button -->
+        <button onclick="document.getElementById('successModal').style.display='none'" style="position:absolute; top:18px; right:18px; background:none; border:none; font-size:28px; color:#999; cursor:pointer; padding:0; width:32px; height:32px; display:flex; align-items:center; justify-content:center;">
+            ×
+        </button>
+        
+        <!-- Checkmark Icon -->
+        <div style="margin-bottom:24px;">
+            <div style="width:100px; height:100px; background:#4CAF50; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:56px; color:#fff;">
+                ✓
+            </div>
+        </div>
+        
+        <!-- Success Text -->
+        <h2 style="margin:0 0 14px; font-size:32px; color:#333; font-weight:700;">Sukses</h2>
+        <p style="margin:0 0 32px; color:#666; font-size:15px; line-height:1.6;">Pembayaran Anda telah berhasil diunggah dan sedang diverifikasi oleh sistem kami.</p>
+        
+        <!-- Action Button -->
+        <a href="{{ route('order.history') }}" style="display:inline-block; padding:14px 32px; background:#4CAF50; color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer; transition:all 0.2s ease; text-decoration:none; font-size:15px;">
+            Lihat Pesanan
+        </a>
+    </div>
+</div>
+
+<style>
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    // Show success modal if payment was successful
+    @if(session('success'))
+        document.addEventListener('DOMContentLoaded', function() {
+            const successModal = document.getElementById('successModal');
+            successModal.style.display = 'flex';
+            
+            // Auto redirect after 3 seconds
+            setTimeout(function() {
+                window.location.href = '{{ route('order.history') }}';
+            }, 3000);
+        });
+    @endif
+</script>
+
 <script>
     const paymentProofInput = document.getElementById('paymentProof');
     const completeBtn = document.getElementById('completeBtn');

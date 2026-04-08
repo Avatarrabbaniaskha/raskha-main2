@@ -325,7 +325,6 @@
         <div class="profile">
             <div class="profile-icon"><i class="bi bi-person-circle"></i></div>
             <div class="profile-name">Admin</div>
-            <div class="profile-role">Administrator</div>
         </div>
         <ul>
             <li><a href="/admin/dashboard" style="color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
