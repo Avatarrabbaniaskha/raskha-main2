@@ -1,0 +1,63 @@
+# PHP Test Script Summary
+
+## Script: test_payments_products.php
+
+### Purpose:
+1. Query all orders and their associated product details
+2. Display first 10 orders with payment and product information
+3. Search for products containing "monorow" or "Monorow" (case-insensitive)
+4. Test the search filter logic manually
+5. Show database statistics
+
+### Key Findings:
+
+**Database Used:** raskha_db
+**Table Used:** orders
+
+**Total Statistics:**
+- Total Orders: 6
+- Unique Products: 6
+
+**Products in Database:**
+1. Dress
+2. Kemeja
+3. Monorow
+4. Monorow, Monorow Black
+5. Sepatu
+6. Tas
+
+### MONOROW Search Results:
+
+? **2 matching records found:**
+
+1. **Order #6**
+   - Product: Monorow
+   - Customer: avatar
+   - Amount: 2,950,000.00 IDR
+   - Payment Method: E-wallet
+   - Status: Berhasil (Successful)
+   - Shipping: Dikirim (Delivered)
+
+2. **Order #5**
+   - Product: Monorow, Monorow Black
+   - Customer: Guest
+   - Amount: 5,900,000.00 IDR
+   - Payment Method: E-wallet
+   - Status: Berhasil (Successful)
+   - Shipping: Dikirim (Delivered)
+
+### Filter Logic Testing:
+
+- Search term: "monorow" (case-insensitive)
+- Method: stripos() function for substring matching
+- Results: Both products matched successfully
+  ? MATCH: 'Monorow'
+  ? MATCH: 'Monorow, Monorow Black'
+
+### Conclusion:
+
+The monorow search filter is working correctly. The filter successfully matches:
+- Exact term "Monorow"
+- Compound terms like "Monorow, Monorow Black"
+- Both products contribute to sales totaling 8,850,000 IDR
+
