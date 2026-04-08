@@ -311,6 +311,9 @@
                     <i class="fas fa-user-circle"></i>
                 </button>
                 <div class="user-dropdown-menu">
+                    <a href="{{ route('profile') }}" class="user-dropdown-item">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
                     <a href="{{ route('logout') }}" class="user-dropdown-item">
                         <i class="fas fa-sign-out-alt"></i> Logout
                     </a>
@@ -447,7 +450,7 @@
             <div class="footer-col">
                 <h4 class="footer-title">Layanan Pelanggan</h4>
                 <ul class="footer-links">
-                    <li><a href="#" title="Silakan hubungi kami">Hubungi Kami</a></li>
+                    <li><a href="https://wa.me/6285782477528" target="_blank" title="Hubungi kami via WhatsApp"><i class="fab fa-whatsapp"></i> Contact Us: 0857-8247-7528</a></li>
                     <li><a href="#" title="Lihat kebijakan kami">Kebijakan</a></li>
                     <li><a href="#" title="Kontak media">Kontak Media</a></li>
                 </ul>
@@ -543,10 +546,17 @@
         text-decoration: none;
         font-size: 14px;
         transition: color 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .footer-links a:hover {
         color: #333;
+    }
+
+    .footer-links a[href*="wa.me"] {
+        color: #25d366; /* WhatsApp green */
     }
 
     .payment-methods-footer {

@@ -27,12 +27,12 @@
             <form id="checkoutForm" method="POST" action="{{ route('checkout.proceed') }}">
                 @csrf
                 <div class="addr-row">
-                    <input type="text" name="name" placeholder="Nama Lengkap" required value="{{ old('name') }}">
-                    <input type="text" name="phone" placeholder="Nomer Telepon" required value="{{ old('phone') }}">
+                    <input type="text" name="name" placeholder="Nama Lengkap" required value="{{ old('name', $user->name ?? '') }}">
+                    <input type="text" name="phone" placeholder="Nomer Telepon" required value="{{ old('phone', $user->phone ?? '') }}">
                 </div>
-                <input type="text" name="postal" placeholder="Kode Pos, Kecamatan,Kota, Provinsi" required value="{{ old('postal') }}">
-                <input type="text" name="street" placeholder="Nama Jalan,Gedung,No Rumah" required value="{{ old('street') }}">
-                <input type="text" name="detail" placeholder="Detail lainya(patok)" value="{{ old('detail') }}">
+                <input type="text" name="postal" placeholder="Kode Pos, Kecamatan,Kota, Provinsi" required value="{{ old('postal', $user->postal ?? '') }}">
+                <input type="text" name="street" placeholder="Nama Jalan,Gedung,No Rumah" required value="{{ old('street', $user->street ?? '') }}">
+                <input type="text" name="detail" placeholder="Detail lainya(patok)" value="{{ old('detail', $user->detail ?? '') }}">
 
                 <div class="order-summary">
                     <div class="product-row">

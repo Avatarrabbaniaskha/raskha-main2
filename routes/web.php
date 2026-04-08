@@ -20,6 +20,31 @@ Route::get('/dashboard', function () {
     return view('dashboard.index', compact('products'));
 })->name('dashboard');
 
+Route::get('/profile', function () {
+    if (!session('user')) {
+        return redirect('/login');
+    }
+    $user = \App\Models\User::find(session('user'));
+    return view('dashboard.profile', compact('user'));
+})->name('profile');
+
+Route::post('/profile', function (Request $request) {
+    if (!session('user')) {
+        return redirect('/login');
+    }
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email,' . session('user'),
+        'phone' => 'nullable|string|max:25',
+        'postal' => 'nullable|string|max:255',
+        'street' => 'nullable|string|max:255',
+        'detail' => 'nullable|string|max:255',
+    ]);
+    $user = \App\Models\User::find(session('user'));
+    $user->update($request->only(['name', 'email', 'phone', 'postal', 'street', 'detail']));
+    return redirect()->back()->with('success', 'Profile updated successfully');
+})->name('profile.update');
+
 Route::get('/cart', function () {
     if (!session('user')) {
         return redirect('/login');
@@ -144,7 +169,8 @@ Route::get('/checkout', function () {
     $shippingCost = 10000; // Rp. 10,000
     $total = $subtotal + $shippingCost; // Subtotal + Ongkir
     $backRoute = $checkoutItem ? route('dashboard') : route('cart');
-    return view('dashboard.checkout', compact('cartItems', 'subtotal', 'total', 'shippingCost', 'backRoute'));
+    $user = \App\Models\User::find(session('user'));
+    return view('dashboard.checkout', compact('cartItems', 'subtotal', 'total', 'shippingCost', 'backRoute', 'user'));
 })->name('checkout');
 
 Route::post('/checkout/proceed', function (Request $request) {
