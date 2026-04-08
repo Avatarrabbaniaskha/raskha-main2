@@ -23,16 +23,51 @@
             </div>
         @endif
 
+        @if(isset($addresses) && $addresses->count())
+            <div class="saved-address-section">
+                <h3>Alamat Tersimpan</h3>
+                <div class="saved-address-list">
+                    @foreach($addresses as $address)
+                        <label class="saved-address-card">
+                            <input type="radio" form="checkoutForm" name="address_id" value="{{ $address->id }}"
+                                data-name="{{ e($address->name) }}"
+                                data-phone="{{ e($address->phone) }}"
+                                data-postal="{{ e($address->postal) }}"
+                                data-street="{{ e($address->street) }}"
+                                data-detail="{{ e($address->detail) }}"
+                                {{ isset($defaultAddress) && $defaultAddress->id === $address->id ? 'checked' : '' }}>
+                            <div>
+                                <strong>{{ $address->label ?: 'Alamat Tersimpan' }}</strong>
+                                <div>{{ $address->name }} · {{ $address->phone }}</div>
+                                <div>{{ $address->street }} {{ $address->detail }}</div>
+                                <div>{{ $address->postal }}</div>
+                                @if($address->is_default)
+                                    <small class="address-chip">Alamat utama</small>
+                                @endif
+                            </div>
+                        </label>
+                    @endforeach
+                    <label class="saved-address-card saved-address-card-new">
+                        <input type="radio" form="checkoutForm" name="address_id" value="" {{ isset($defaultAddress) ? '' : 'checked' }}>
+                        <div>
+                            <strong>Gunakan alamat baru</strong>
+                            <div>Isi alamat di bawah untuk menggunakan alamat baru.</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        @endif
+
         <div class="checkout-form">
             <form id="checkoutForm" method="POST" action="{{ route('checkout.proceed') }}">
                 @csrf
                 <div class="addr-row">
-                    <input type="text" name="name" placeholder="Nama Lengkap" required value="{{ old('name', $user->name ?? '') }}">
-                    <input type="text" name="phone" placeholder="Nomer Telepon" required value="{{ old('phone', $user->phone ?? '') }}">
+                    <input type="text" name="name" placeholder="Nama Lengkap" required value="{{ old('name', $shippingSource->name ?? $user->name ?? '') }}">
+                    <input type="text" name="phone" placeholder="Nomer Telepon" required value="{{ old('phone', $shippingSource->phone ?? $user->phone ?? '') }}">
                 </div>
-                <input type="text" name="postal" placeholder="Kode Pos, Kecamatan,Kota, Provinsi" required value="{{ old('postal', $user->postal ?? '') }}">
-                <input type="text" name="street" placeholder="Nama Jalan,Gedung,No Rumah" required value="{{ old('street', $user->street ?? '') }}">
-                <input type="text" name="detail" placeholder="Detail lainya(patok)" value="{{ old('detail', $user->detail ?? '') }}">
+                <input type="text" name="postal" placeholder="Kode Pos, Kecamatan,Kota, Provinsi" required value="{{ old('postal', $shippingSource->postal ?? $user->postal ?? '') }}">
+                <input type="text" name="street" placeholder="Nama Jalan,Gedung,No Rumah" required value="{{ old('street', $shippingSource->street ?? $user->street ?? '') }}">
+                <input type="text" name="detail" placeholder="Detail lainya(patok)" value="{{ old('detail', $shippingSource->detail ?? $user->detail ?? '') }}">
 
                 <div class="order-summary">
                     <div class="product-row">
@@ -90,10 +125,38 @@
                     document.addEventListener('DOMContentLoaded', function () {
                         const checkoutForm = document.getElementById('checkoutForm');
                         const errorBox = document.getElementById('checkout-error');
+                        const addressRadios = document.querySelectorAll('input[name="address_id"]');
 
                         function showError(message) {
                             errorBox.textContent = message;
                             errorBox.style.display = 'block';
+                        }
+
+                        function hideError() {
+                            errorBox.textContent = '';
+                            errorBox.style.display = 'none';
+                        }
+
+                        function fillAddressFields(address) {
+                            document.querySelector('input[name="name"]').value = address.name;
+                            document.querySelector('input[name="phone"]').value = address.phone;
+                            document.querySelector('input[name="postal"]').value = address.postal;
+                            document.querySelector('input[name="street"]').value = address.street;
+                            document.querySelector('input[name="detail"]').value = address.detail;
+                        }
+
+                        addressRadios.forEach(function (radio) {
+                            radio.addEventListener('change', function () {
+                                if (!this.value) {
+                                    return;
+                                }
+                                fillAddressFields(this.dataset);
+                            });
+                        });
+
+                        const checkedAddress = document.querySelector('input[name="address_id"]:checked');
+                        if (checkedAddress && checkedAddress.value) {
+                            fillAddressFields(checkedAddress.dataset);
                         }
 
                         checkoutForm.addEventListener('submit', function (event) {
@@ -110,11 +173,6 @@
 
                             hideError();
                         });
-
-                        function hideError() {
-                            errorBox.textContent = '';
-                            errorBox.style.display = 'none';
-                        }
                     });
                 </script>
             </div>
@@ -128,6 +186,14 @@
 .back-link { display:inline-block; margin-bottom:10px; color:#333; text-decoration:none; }
 .addr-row { display:flex; gap:10px; }
 .addr-row input { flex:1; padding:10px; border:1px solid #ddd; border-radius:6px; }
+.saved-address-section { margin-bottom:20px; }
+.saved-address-section h3 { margin-bottom:14px; color:#2f5534; }
+.saved-address-list { display:grid; gap:12px; margin-bottom:18px; }
+.saved-address-card { display:flex; align-items:flex-start; gap:12px; border:1px solid #e4e9e3; border-radius:12px; padding:14px; cursor:pointer; background:#fbfdf8; }
+.saved-address-card input[type=radio] { margin-top:6px; }
+.saved-address-card:hover { border-color:#8b9a6c; }
+.saved-address-card-new { background:#fffbe8; }
+.address-chip { display:inline-flex; margin-top:8px; padding:4px 10px; border-radius:999px; background:#e2f3de; color:#2f7d3f; font-size:12px; }
 .checkout-card input[type=text] { width:100%; padding:12px; margin:10px 0; border:1px solid #e6e6e6; border-radius:6px; }
 .order-summary { margin-top:20px; }
 .product-item { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #f1f1f1; }

@@ -7,6 +7,13 @@
     <div class="order-history-container">
         <h1 class="page-title">RIWAYAT PESANAN</h1>
 
+        @if(session('success'))
+            <div class="success-message">{{ session('success') }}</div>
+        @endif
+        @if(session('error'))
+            <div class="error-message">{{ session('error') }}</div>
+        @endif
+
         @if(count($orders) > 0)
             @foreach($orders as $order)
             <div class="order-card">
@@ -67,8 +74,18 @@
                         </div>
                         <div class="order-action-block">
                             @if(!$order['refund_status'] && $order['status'] === 'Paket diterima')
-                                <form method="POST" action="{{ route('order.refund.submit', $order['id_numeric']) }}">
+                                <form method="POST" action="{{ route('order.refund.submit', $order['id_numeric']) }}" enctype="multipart/form-data">
                                     @csrf
+                                    <label class="refund-label" for="refund_photo_{{ $order['id_numeric'] }}">Unggah foto bukti barang rusak:</label>
+                                    <input type="file" id="refund_photo_{{ $order['id_numeric'] }}" name="refund_photo" accept="image/*" required>
+                                    <div class="refund-photo-preview-wrapper" id="refund-preview-{{ $order['id_numeric'] }}"></div>
+                                    @error('refund_photo')
+                                        <div class="field-error">{{ $message }}</div>
+                                    @enderror
+                                    <textarea name="message" placeholder="Deskripsi tambahan (opsional)">{{ old('message') }}</textarea>
+                                    @error('message')
+                                        <div class="field-error">{{ $message }}</div>
+                                    @enderror
                                     <button type="submit" class="btn-action btn-refund">Minta Refund</button>
                                 </form>
                             @elseif(!$order['refund_status'])
@@ -81,6 +98,17 @@
                                     <div class="status-detail">Refund telah dikonfirmasi oleh petugas</div>
                                 @elseif($order['refund_status'] === 'Ditolak')
                                     <div class="status-detail">Refund ditolak oleh petugas.</div>
+                                @endif
+                                @if($order['refund_message'])
+                                    <div class="status-detail"><strong>Catatan:</strong> {{ $order['refund_message'] }}</div>
+                                @endif
+                                @if($order['refund_photo'])
+                                    <div class="status-detail">
+                                        <strong>Bukti Foto:</strong>
+                                        <a href="{{ asset('storage/' . $order['refund_photo']) }}" target="_blank">
+                                            <img class="refund-photo-preview" src="{{ asset('storage/' . $order['refund_photo']) }}" alt="Bukti Foto Refund">
+                                        </a>
+                                    </div>
                                 @endif
                             @endif
                         </div>
@@ -126,6 +154,60 @@
     color: #155724;
     border: 1px solid #c3e6cb;
     text-align: center;
+}
+
+.error-message {
+    max-width: 900px;
+    margin: 0 auto 20px auto;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    text-align: center;
+}
+
+.field-error {
+    margin-top: 8px;
+    color: #b02a37;
+    font-size: 13px;
+}
+
+.refund-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #444;
+    font-size: 13px;
+}
+
+.order-card input[type="file"] {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.order-card textarea {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.refund-photo-preview {
+    display: block;
+    max-width: 220px;
+    max-height: 160px;
+    width: auto;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-top: 10px;
+    object-fit: cover;
 }
 
 .order-card {
@@ -335,6 +417,11 @@
     50% { background-color: #c8e6c9; }
     100% { background-color: transparent; }
 }
+
+.refund-photo-preview-wrapper {
+    margin-top: 10px;
+}
+
 </style>
 
 <script>
@@ -374,6 +461,34 @@ document.addEventListener('DOMContentLoaded', function() {
             orderIds.forEach(orderId => updateOrderStatus(orderId));
         }, 10000); // Update every 10 seconds
     @endif
+
+    function updateRefundPreview(input) {
+        const previewContainer = document.getElementById(`refund-preview-${input.dataset.orderId}`);
+        if (!previewContainer) return;
+
+        previewContainer.innerHTML = '';
+        const file = input.files[0];
+        if (!file) {
+            return;
+        }
+
+        if (file.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.className = 'refund-photo-preview';
+            img.src = URL.createObjectURL(file);
+            img.onload = () => URL.revokeObjectURL(img.src);
+            previewContainer.appendChild(img);
+        } else {
+            previewContainer.textContent = 'Format file tidak didukung. Silakan pilih gambar.';
+            previewContainer.style.color = '#b02a37';
+        }
+    }
+
+    document.querySelectorAll('input[type="file"][name="refund_photo"]').forEach(input => {
+        const orderId = input.id.replace('refund_photo_', '');
+        input.dataset.orderId = orderId;
+        input.addEventListener('change', () => updateRefundPreview(input));
+    });
 });
 </script>
 

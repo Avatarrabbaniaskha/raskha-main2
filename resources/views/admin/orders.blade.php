@@ -28,7 +28,6 @@
 
     <main class="content">
         <h2>Order</h2>
-        <button onclick="location.reload()" style="margin-bottom: 15px; padding: 8px 16px; background: #8b9a6c; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">🔄 Refresh</button>
 
         <div class="table-area">
             <table class="data-table">

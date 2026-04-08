@@ -219,14 +219,6 @@
     <div class="page-title">Dashboard Petugas</div>
 </div>
 
-<div class="dashboard-actions">
-    <a href="{{ route('petugas.dashboard') }}" class="action-btn {{ request()->routeIs('petugas.dashboard') ? 'active' : '' }}">Dashboard</a>
-    <a href="{{ route('petugas.verifikasi.produk') }}" class="action-btn {{ request()->routeIs('petugas.verifikasi.produk') ? 'active' : '' }}">Verifikasi Produk</a>
-    <a href="{{ route('petugas.verifikasi.penjual') }}" class="action-btn {{ request()->routeIs('petugas.verifikasi.penjual') ? 'active' : '' }}">Verifikasi Penjual</a>
-    <a href="{{ route('petugas.komplain.user') }}" class="action-btn {{ request()->routeIs('petugas.komplain.user') ? 'active' : '' }}">Komplain User</a>
-    <a href="{{ route('petugas.refund') }}" class="action-btn {{ request()->routeIs('petugas.refund') ? 'active' : '' }}">Refund</a>
-</div>
-
 <div class="dashboard-grid">
     <div class="panel">
         <h4>Verifikasi Produk</h4>

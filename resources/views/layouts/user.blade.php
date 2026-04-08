@@ -249,6 +249,42 @@
             width: 18px;
         }
 
+        .toast-notification {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1100;
+            min-width: 260px;
+            max-width: 360px;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+            color: #fff;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+        }
+
+        .toast-notification.show {
+            display: flex;
+            animation: toast-slide 0.35s ease-out;
+        }
+
+        .toast-notification.success {
+            background: #2f7d3f;
+        }
+
+        .toast-notification.error {
+            background: #a72e2e;
+        }
+
+        @keyframes toast-slide {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
         @media (max-width: 768px) {
             .navbar-container {
                 flex-wrap: wrap;
@@ -275,6 +311,13 @@
     </style>
 </head>
 <body>
+
+@if(session('success') || session('error'))
+    <div id="toastNotification" class="toast-notification {{ session('success') ? 'success show' : 'error show' }}">
+        <i class="fas {{ session('success') ? 'fa-check-circle' : 'fa-exclamation-circle' }}"></i>
+        <span>{{ session('success') ?? session('error') }}</span>
+    </div>
+@endif
 
 <!-- Navbar -->
 <nav class="navbar-custom">
@@ -434,6 +477,16 @@
         
         if (!dropdown.contains(event.target)) {
             dropdown.classList.remove('active');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const toast = document.getElementById('toastNotification');
+        if (toast) {
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.style.display = 'none';
+            }, 4200);
         }
     });
 </script>

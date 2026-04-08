@@ -14,6 +14,7 @@
     .btn-konfirmasi:hover { background:#7a8558; }
     .btn-tolak { background:#d97c73; color:#fff; }
     .btn-tolak:hover { background:#c66a60; }
+    .refund-thumb { max-width: 120px; max-height: 90px; border-radius: 8px; border: 1px solid #ddd; object-fit: cover; }
 </style>
 
 <div class="page-title">Refund</div>
@@ -32,6 +33,7 @@
                 <th>Nama Customer</th>
                 <th>Tanggal Pengajuan</th>
                 <th>Nominal</th>
+                <th>Bukti</th>
                 <th>Status</th>
                 <th>Aksi</th>
             </tr>
@@ -43,6 +45,13 @@
                     <td>{{ $refund->customer_name }}</td>
                     <td>{{ $refund->requested_at ? $refund->requested_at->format('d/m/Y') : '-' }}</td>
                     <td>Rp. {{ number_format($refund->amount, 0, ',', '.') }}</td>
+                    <td>
+                        @if($refund->refund_photo)
+                            <img class="refund-thumb" src="{{ asset('storage/' . $refund->refund_photo) }}" alt="Bukti Refund">
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td>{{ $refund->status }}</td>
                     <td>
                         @if($refund->status === 'Menunggu')
@@ -62,9 +71,10 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" style="text-align:center; color:#777; padding:20px;">Tidak ada pengajuan refund.</td></tr>
+                <tr><td colspan="7" style="text-align:center; color:#777; padding:20px;">Tidak ada pengajuan refund.</td></tr>
             @endforelse
         </tbody>
     </table>
 </div>
+
 @endsection

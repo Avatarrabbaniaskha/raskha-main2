@@ -15,6 +15,8 @@ class Refund extends Model
         'amount',
         'status',
         'requested_at',
+        'message',
+        'refund_photo',
     ];
 
     protected $casts = [

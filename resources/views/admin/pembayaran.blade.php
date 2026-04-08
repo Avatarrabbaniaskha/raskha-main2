@@ -29,29 +29,11 @@
     <main class="content">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
             <h2 style="margin: 0;">Pembayaran</h2>
-            <span style="background: #8b9a6c; color: white; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;">ADMIN</span>
         </div>
 
         @if(session('success'))
         <div style="background: #d4edda; color: #155724; padding: 10px; border: 1px solid #c3e6cb; border-radius: 4px; margin-bottom: 20px;">
             {{ session('success') }}
-        </div>
-        @endif
-
-        <!-- Search Form -->
-        <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
-            <form method="GET" action="{{ route('admin.pembayaran') }}" style="display: flex; gap: 10px; width: 100%;">
-                <input type="text" name="search" placeholder="Cari produk (misal: monorow)..." value="{{ $query ?? '' }}" style="flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;">
-                <button type="submit" style="padding: 10px 20px; background: #8b9a6c; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Cari</button>
-                @if($query)
-                    <a href="{{ route('admin.pembayaran') }}" style="padding: 10px 15px; background: #ddd; color: #333; text-decoration: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Reset</a>
-                @endif
-            </form>
-        </div>
-
-        @if($query)
-        <div style="background: #e3f2fd; color: #1565c0; padding: 12px; border: 1px solid #90caf9; border-radius: 6px; margin-bottom: 15px;">
-            Hasil pencarian untuk: <strong>{{ $query }}</strong> - Ditemukan {{ count($payments) }} pembayaran
         </div>
         @endif
 

@@ -25,8 +25,59 @@ Route::get('/profile', function () {
         return redirect('/login');
     }
     $user = \App\Models\User::find(session('user'));
-    return view('dashboard.profile', compact('user'));
+    $addresses = $user ? $user->addresses()->orderByDesc('is_default')->get() : collect();
+    return view('dashboard.profile', compact('user', 'addresses'));
 })->name('profile');
+
+Route::post('/profile/addresses', function (Request $request) {
+    if (!session('user')) {
+        return redirect('/login');
+    }
+
+    $request->validate([
+        'label' => 'nullable|string|max:100',
+        'name' => 'required|string|max:255',
+        'phone' => 'required|string|max:25',
+        'postal' => 'required|string|max:100',
+        'street' => 'required|string|max:255',
+        'detail' => 'nullable|string|max:255',
+        'is_default' => 'nullable|boolean',
+    ]);
+
+    $user = \App\Models\User::find(session('user'));
+    if (!$user) {
+        return redirect('/login');
+    }
+
+    if ($request->filled('is_default')) {
+        $user->addresses()->update(['is_default' => false]);
+    }
+
+    $user->addresses()->create([
+        'label' => $request->label ?: 'Alamat Baru',
+        'name' => $request->name,
+        'phone' => $request->phone,
+        'postal' => $request->postal,
+        'street' => $request->street,
+        'detail' => $request->detail,
+        'is_default' => $request->filled('is_default'),
+    ]);
+
+    return redirect()->back()->with('success', 'Alamat pengiriman tersimpan.');
+})->name('profile.address.add');
+
+Route::post('/profile/addresses/{address}/delete', function (\App\Models\UserAddress $address) {
+    if (!session('user')) {
+        return redirect('/login');
+    }
+
+    if ($address->user_id !== session('user')) {
+        return redirect()->back()->with('error', 'Akses ditolak.');
+    }
+
+    $address->delete();
+    return redirect()->back()->with('success', 'Alamat berhasil dihapus.');
+})->name('profile.address.delete');
 
 Route::post('/profile', function (Request $request) {
     if (!session('user')) {
@@ -170,12 +221,32 @@ Route::get('/checkout', function () {
     $total = $subtotal + $shippingCost; // Subtotal + Ongkir
     $backRoute = $checkoutItem ? route('dashboard') : route('cart');
     $user = \App\Models\User::find(session('user'));
-    return view('dashboard.checkout', compact('cartItems', 'subtotal', 'total', 'shippingCost', 'backRoute', 'user'));
+    $addresses = $user ? $user->addresses()->orderByDesc('is_default')->get() : collect();
+    $defaultAddress = $addresses->firstWhere('is_default', true);
+    $shippingSource = $defaultAddress ?: $user;
+    return view('dashboard.checkout', compact('cartItems', 'subtotal', 'total', 'shippingCost', 'backRoute', 'user', 'addresses', 'defaultAddress', 'shippingSource'));
 })->name('checkout');
 
 Route::post('/checkout/proceed', function (Request $request) {
     if (!session('user')) {
         return redirect('/login');
+    }
+
+    $selectedAddress = null;
+    if ($request->filled('address_id')) {
+        $selectedAddress = \App\Models\UserAddress::where('id', $request->address_id)
+            ->where('user_id', session('user'))
+            ->first();
+    }
+
+    if ($selectedAddress) {
+        $request->merge([
+            'name' => $selectedAddress->name,
+            'phone' => $selectedAddress->phone,
+            'postal' => $selectedAddress->postal,
+            'street' => $selectedAddress->street,
+            'detail' => $selectedAddress->detail,
+        ]);
     }
 
     $request->validate([
@@ -423,12 +494,21 @@ Route::post('/riwayat-pesanan/{order}/refund', function (\Illuminate\Http\Reques
         return redirect()->route('order.history')->with('error', 'Refund hanya bisa diajukan setelah paket diterima.');
     }
 
+    $request->validate([
+        'refund_photo' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        'message' => 'nullable|string|max:1000',
+    ]);
+
+    $refundPhotoPath = $request->file('refund_photo')->store('refund_photos', 'public');
+
     \App\Models\Refund::create([
         'customer_name' => $user->name,
         'order_reference' => (string) $order->id,
         'amount' => $order->amount,
         'status' => 'Menunggu',
         'requested_at' => now(),
+        'message' => $request->message,
+        'refund_photo' => $refundPhotoPath,
     ]);
 
     return redirect()->route('order.history')->with('success', 'Permintaan refund berhasil dikirim ke petugas.');
@@ -481,6 +561,8 @@ Route::get('/riwayat-pesanan', function () {
             'complaint_message' => $complaint->message ?? null,
             'complaint_response' => $complaint->response ?? null,
             'refund_status' => $refund->status ?? null,
+            'refund_message' => $refund->message ?? null,
+            'refund_photo' => $refund->refund_photo ?? null,
         ];
         
         // Get items dari order_items table
